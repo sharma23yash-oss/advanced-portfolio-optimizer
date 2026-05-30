@@ -103,6 +103,13 @@ ret_ms, vol_ms, _ = ef_ms.portfolio_performance(risk_free_rate=RISK_FREE_RATE)
 ax.scatter(vol_ms, ret_ms, marker="*", s=500, color="gold",
            edgecolors="black", zorder=7, label="Max Sharpe")
 
+# Mark the Minimum Variance point
+ef_mv = EfficientFrontier(mu, S, weight_bounds=(0.05, 1.0))
+ef_mv.min_volatility()
+ret_mv, vol_mv, _ = ef_mv.portfolio_performance(risk_free_rate=RISK_FREE_RATE)
+ax.scatter(vol_mv, ret_mv, marker="D", s=120, color="crimson",
+           edgecolors="black", zorder=7, label="Min Variance")
+
 ax.set_title("Efficient Frontier – Indian Stocks (5-Year)", fontsize=16)
 ax.set_xlabel("Annual Volatility (Risk)", fontsize=13)
 ax.set_ylabel("Expected Annual Return", fontsize=13)
