@@ -13,10 +13,19 @@ from pypfopt import expected_returns, risk_models, EfficientFrontier, plotting
 TICKERS = [
     "HDFCBANK.NS",
     "ICICIBANK.NS",
+    "SBIN.NS",
+    "AXISBANK.NS",
+    "IDBI.NS",
     "TCS.NS",
     "INFY.NS",
+    "HCLTECH.NS",
+    "WIPRO.NS",
+    "PERSISTENT.NS",
     "ITC.NS",
     "HINDUNILVR.NS",
+    "VBL.NS",
+    "GODREJCP.NS",
+    "UNITDSPR.NS",
 ]
 RISK_FREE_RATE = 0.07
 PERIOD = "5y"
@@ -31,6 +40,9 @@ if isinstance(raw.columns, pd.MultiIndex):
 else:
     prices = raw.dropna(how="all")
 
+# Drop any ticker whose entire column is NaN (failed downloads)
+prices = prices.dropna(axis=1, how="all")
+
 print(f"Data shape: {prices.shape}  ({prices.index[0].date()} → {prices.index[-1].date()})\n")
 
 # ── 2. Expected returns & covariance matrix ───────────────────────────────────
@@ -44,7 +56,7 @@ print()
 
 # ── 3. Maximum Sharpe Ratio optimisation ──────────────────────────────────────
 # weight_bounds forces every stock to hold at least 5% so all 6 appear in output
-ef = EfficientFrontier(mu, S, weight_bounds=(0.05, 1.0))
+ef = EfficientFrontier(mu, S, weight_bounds=(0.02, 1.0))
 ef.max_sharpe(risk_free_rate=RISK_FREE_RATE)
 cleaned_weights = ef.clean_weights()
 
@@ -62,7 +74,7 @@ print(f"  Sharpe Ratio           : {perf[2]:.4f}")
 # ── 4. Plot Efficient Frontier ────────────────────────────────────────────────
 print("\nGenerating Efficient Frontier plot …")
 
-fig, ax = plt.subplots(figsize=(16, 10))
+fig, ax = plt.subplots(figsize=(14, 8))
 
 # Plot 5 000 random portfolios for visual context
 n_samples = 5_000
@@ -97,14 +109,14 @@ for name, av, ar in zip(short_names, asset_vols, asset_rets):
     )
 
 # Mark the Max-Sharpe point
-ef_ms = EfficientFrontier(mu, S, weight_bounds=(0.05, 1.0))
+ef_ms = EfficientFrontier(mu, S, weight_bounds=(0.02, 1.0))
 ef_ms.max_sharpe(risk_free_rate=RISK_FREE_RATE)
 ret_ms, vol_ms, _ = ef_ms.portfolio_performance(risk_free_rate=RISK_FREE_RATE)
 ax.scatter(vol_ms, ret_ms, marker="*", s=500, color="gold",
            edgecolors="black", zorder=7, label="Max Sharpe")
 
 # Mark the Minimum Variance point
-ef_mv = EfficientFrontier(mu, S, weight_bounds=(0.05, 1.0))
+ef_mv = EfficientFrontier(mu, S, weight_bounds=(0.02, 1.0))
 ef_mv.min_volatility()
 ret_mv, vol_mv, _ = ef_mv.portfolio_performance(risk_free_rate=RISK_FREE_RATE)
 ax.scatter(vol_mv, ret_mv, marker="D", s=120, color="crimson",
