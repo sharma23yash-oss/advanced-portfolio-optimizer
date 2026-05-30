@@ -97,13 +97,33 @@ asset_vols = np.sqrt(np.diag(S.values))
 asset_rets = mu.values
 short_names = [t.replace(".NS", "") for t in mu.index]
 ax.scatter(asset_vols, asset_rets, s=80, color="black", zorder=6, label="Assets")
+
+# Per-stock offsets to avoid label collisions in the mid-cluster
+LABEL_OFFSETS = {
+    "HDFCBANK":   (-55, -14),
+    "HINDUNILVR": (-70,   6),
+    "ICICIBANK":  ( -8,  10),
+    "AXISBANK":   (  8,   4),
+    "SBIN":       (  8,   4),
+    "IDBI":       (  8,   4),
+    "ITC":        (-32,   6),
+    "TCS":        (  8,  -14),
+    "INFY":       (  8,  -14),
+    "WIPRO":      (  8,  -14),
+    "HCLTECH":    (  8,   4),
+    "GODREJCP":   (  8,  12),
+    "UNITDSPR":   (-60, -14),
+    "PERSISTENT": (  8,   4),
+    "VBL":        (  8,   4),
+}
 for name, av, ar in zip(short_names, asset_vols, asset_rets):
+    dx, dy = LABEL_OFFSETS.get(name, (8, 4))
     ax.annotate(
         name,
         xy=(av, ar),
-        xytext=(8, 4),
+        xytext=(dx, dy),
         textcoords="offset points",
-        fontsize=10,
+        fontsize=9,
         fontweight="bold",
         color="black",
     )
